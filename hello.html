@@ -3,99 +3,69 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chrome Network Folder Inspector</title>
-
+<title>Local File Reader</title>
 <style>
 body {
     background: #111827;
     color: white;
-    font-family: Arial, sans-serif;
+    font-family: Arial;
     padding: 30px;
 }
 .container {
-    max-width: 950px;
+    max-width: 850px;
     margin: auto;
     background: #1f2937;
     padding: 25px;
     border-radius: 12px;
 }
 button {
+    padding: 12px 20px;
     background: #2563eb;
     color: white;
-    border: none;
-    padding: 12px 20px;
-    border-radius: 6px;
+    border: 0;
     cursor: pointer;
 }
-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 20px;
-}
-td, th {
-    text-align: left;
-    padding: 12px;
-    border-bottom: 1px solid #374151;
+pre {
+    background: #030712;
+    padding: 20px;
+    white-space: pre-wrap;
     overflow-wrap: anywhere;
+    max-height: 500px;
+    overflow: auto;
 }
-th { color: #60a5fa; }
 </style>
 </head>
-
 <body>
+
 <div class="container">
-    <h1>Chrome Network Folder Inspector</h1>
+    <h1>Local File Reader</h1>
 
-    <p>Select your Chrome Network folder:</p>
+    <input type="file" id="file">
 
-    <input type="file" id="folder"
-           webkitdirectory multiple>
+    <button onclick="readFile()">Read File</button>
 
-    <p id="count">No folder selected.</p>
-
-    <table>
-        <thead>
-            <tr>
-                <th>Filename</th>
-                <th>Type</th>
-                <th>Size</th>
-                <th>Last Modified</th>
-            </tr>
-        </thead>
-        <tbody id="files"></tbody>
-    </table>
+    <h3>File Content</h3>
+    <pre id="output">Select a file to begin.</pre>
 </div>
 
 <script>
-document.getElementById("folder").addEventListener("change", function(e) {
-    const files = Array.from(e.target.files);
-    const tbody = document.getElementById("files");
+async function readFile() {
+    const file = document.getElementById("file").files[0];
+    const output = document.getElementById("output");
 
-    tbody.replaceChildren();
+    if (!file) {
+        output.textContent = "Please select a file.";
+        return;
+    }
 
-    document.getElementById("count").textContent =
-        files.length + " files selected";
-
-    files.forEach(file => {
-        const row = document.createElement("tr");
-
-        const values = [
-            file.webkitRelativePath,
-            file.type || "Unknown / binary",
-            (file.size / 1024).toFixed(2) + " KB",
-            new Date(file.lastModified).toLocaleString()
-        ];
-
-        values.forEach(value => {
-            const td = document.createElement("td");
-            td.textContent = value;
-            row.appendChild(td);
-        });
-
-        tbody.appendChild(row);
-    });
-});
+    try {
+        const content = await file.text();
+        output.textContent = content;
+    } catch (error) {
+        output.textContent = "Unable to read this file.";
+    }
+}
 </script>
+
 </body>
 </html>
