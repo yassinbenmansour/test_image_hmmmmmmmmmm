@@ -1,17 +1,20 @@
 
-# GitHub raw file URL
+# GitHub raw HTML URL
 $url = "https://raw.githubusercontent.com/yassinbenmansour/test_image_hmmmmmmmmmm/main/hello.html"
 
 # Temporary download location
 $file = Join-Path $env:TEMP "hello.html"
 
 try {
-    # Download HTML from GitHub
+    # Download HTML
     Invoke-WebRequest -Uri $url -OutFile $file -ErrorAction Stop
 
-    # Open in default browser
-    Start-Process $file
+    # Verify download
+    if (Test-Path $file) {
+        # Open HTML in default browser
+        Start-Process "msedge.exe" -ArgumentList "`"$file`""
+    }
 }
 catch {
-    Write-Error "Download failed: $_"
+    Write-Host "Download failed: $($_.Exception.Message)" -ForegroundColor Red
 }
