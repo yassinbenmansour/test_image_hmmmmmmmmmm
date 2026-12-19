@@ -3,140 +3,99 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cookie Inspector</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chrome Network Folder Inspector</title>
 
 <style>
-* { box-sizing: border-box; }
-
 body {
-    font-family: Arial, sans-serif;
     background: #111827;
-    color: #f9fafb;
+    color: white;
+    font-family: Arial, sans-serif;
     padding: 30px;
 }
-
 .container {
-    max-width: 900px;
+    max-width: 950px;
     margin: auto;
     background: #1f2937;
     padding: 25px;
     border-radius: 12px;
 }
-
-h1 { color: #60a5fa; }
-
-.info {
-    background: #374151;
-    padding: 15px;
-    border-radius: 8px;
-    margin: 15px 0;
+button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 6px;
+    cursor: pointer;
 }
-
 table {
     width: 100%;
     border-collapse: collapse;
     margin-top: 20px;
 }
-
-th, td {
+td, th {
     text-align: left;
     padding: 12px;
     border-bottom: 1px solid #374151;
     overflow-wrap: anywhere;
 }
-
 th { color: #60a5fa; }
-
-button {
-    background: #2563eb;
-    color: white;
-    border: 0;
-    padding: 12px 20px;
-    border-radius: 6px;
-    cursor: pointer;
-}
-
-#status { color: #93c5fd; }
 </style>
 </head>
 
 <body>
 <div class="container">
+    <h1>Chrome Network Folder Inspector</h1>
 
-    <h1>Browser Cookie Inspector</h1>
+    <p>Select your Chrome Network folder:</p>
 
-    <div class="info">
-        <strong>Current origin:</strong>
-        <p id="origin"></p>
-        <strong>Accessible cookie count:</strong>
-        <p id="count">0</p>
-        <p id="status"></p>
-    </div>
+    <input type="file" id="folder"
+           webkitdirectory multiple>
 
-    <button onclick="showCookies()">Refresh cookies</button>
+    <p id="count">No folder selected.</p>
 
     <table>
         <thead>
             <tr>
-                <th>#</th>
-                <th>Cookie name</th>
+                <th>Filename</th>
+                <th>Type</th>
+                <th>Size</th>
+                <th>Last Modified</th>
             </tr>
         </thead>
-        <tbody id="cookieTable"></tbody>
+        <tbody id="files"></tbody>
     </table>
-
-    <p>
-        Only JavaScript-accessible cookie names are displayed.
-        HttpOnly cookies are not accessible.
-    </p>
-
 </div>
 
 <script>
-function showCookies() {
+document.getElementById("folder").addEventListener("change", function(e) {
+    const files = Array.from(e.target.files);
+    const tbody = document.getElementById("files");
 
-    document.getElementById("origin").textContent =
-        location.origin;
-
-    const table = document.getElementById("cookieTable");
-    const cookies = document.cookie;
-
-    table.replaceChildren();
-
-    const names = cookies
-        .split(";")
-        .filter(Boolean)
-        .map(cookie => cookie.split("=")[0].trim());
+    tbody.replaceChildren();
 
     document.getElementById("count").textContent =
-        names.length;
+        files.length + " files selected";
 
-    document.getElementById("status").textContent =
-        "Inspection completed.";
-
-    names.forEach((name, index) => {
-
+    files.forEach(file => {
         const row = document.createElement("tr");
 
-        const number = document.createElement("td");
-        number.textContent = index + 1;
+        const values = [
+            file.webkitRelativePath,
+            file.type || "Unknown / binary",
+            (file.size / 1024).toFixed(2) + " KB",
+            new Date(file.lastModified).toLocaleString()
+        ];
 
-        const cookieName = document.createElement("td");
-        cookieName.textContent = name;
+        values.forEach(value => {
+            const td = document.createElement("td");
+            td.textContent = value;
+            row.appendChild(td);
+        });
 
-        row.append(number, cookieName);
-        table.appendChild(row);
+        tbody.appendChild(row);
     });
-
-    if (names.length === 0) {
-        document.getElementById("status").textContent =
-            "No accessible cookies found.";
-    }
-}
-
-showCookies();
+});
 </script>
-
 </body>
 </html>
